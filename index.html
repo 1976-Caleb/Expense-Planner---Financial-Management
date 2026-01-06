@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Expense Planner Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- COPY OF MAIN APP VARIABLES --- */
+        :root {
+            --primary-bg: #f5f5f5;
+            --primary-dark: #121212;
+            --primary-light: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #333;
+            --text-secondary: #666;
+            --accent: #4a4a4a;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --info: #2196f3;
+        }
+
+        [data-theme="dark"] {
+            --primary-bg: #121212;
+            --primary-dark: #ffffff;
+            --primary-light: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+    background-color: var(--primary-bg);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    
+    /* --- ADD THESE LINES --- */
+    background: url('Blue.jpg') no-repeat center center fixed;
+    -webkit-background-size: cover;
+    -moz-background-size: cover;
+    -o-background-size: cover;
+    background-size: cover;
+    /* ----------------------- */
+}
+
+        /* Background Decoration (Matched from Main App) */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            top: -150px;
+            right: -150px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            bottom: -100px;
+            left: -100px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        body::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    /* This creates a dark tint over your image so text pops */
+    background: rgba(0, 0, 0, 0.4); 
+    z-index: -1;
+    /* Remove the old gradient code below if you want a clean image look */
+}
+
+        [data-theme="dark"] body::after {
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        /* --- LOGIN PAGE SPECIFIC STYLES --- */
+        .hero-container {
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-picture {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 4px solid var(--primary-light);
+            position: relative;
+        }
+
+        .profile-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* If user hasn't added image yet, show this placeholder */
+        .profile-picture-placeholder {
+            width: 100%;
+            height: 100%;
+            background: var(--primary-dark);
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: var(--primary-dark);
+            color: var(--primary-light);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary-dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-dark);
+            color: var(--primary-light);
+        }
+
+        .btn-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Glass Box (Modal) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .glass-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .glass-box {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--primary-dark);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+        }
+
+        [data-theme="dark"] .form-input {
+            background: rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-dark);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary-dark);
+            color: var(--primary-light);
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        /* Theme Toggle in Login */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: 0.3s;
+        }
+        .theme-toggle:hover { background: var(--primary-dark); color: var(--primary-light); }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Main Hero Section -->
+    <div class="hero-container">
+        <!-- Replace the img src below with your actual image path, or keep as is -->
+        <div class="profile-picture">
+            <!-- <img src="your-image.jpg" alt="Profile"> -->
+            <div class="profile-picture-placeholder">
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </div>
+        
+        <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 10px; color: var(--primary-dark);">Expense Planner</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 40px;">Manage your finances like a pro</p>
+        
+        <div class="auth-buttons">
+            <button class="btn btn-primary" id="openLogin">Login</button>
+            <button class="btn btn-secondary" id="openSignup">Sign Up</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="glass-box">
+            <button class="btn-close" id="closeLogin"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title">Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" id="loginName" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPass" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-submit">Enter Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal-overlay" id="signupModal">
+        <div class="glass-box">
+            <button class="btn-close" id="closeSignup"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title">Create Account</h2>
+            <form id="signupForm">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" id="signupName" placeholder="Choose a name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="signupPass" placeholder="Choose a password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-submit">Save & Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-info-circle"></i>
+        <span id="toastMsg">Message</span>
+    </div>
+
+    <script>
+        // --- THEME LOGIC ---
+        const savedTheme = localStorage.getItem('expensePlannerTheme');
+        const html = document.documentElement;
+        const themeBtn = document.getElementById('themeToggle');
+        const themeIcon = themeBtn.querySelector('i');
+
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'fas fa-sun';
+            } else {
+                html.removeAttribute('data-theme');
+                themeIcon.className = 'fas fa-moon';
+            }
+            localStorage.setItem('expensePlannerTheme', theme);
+        }
+
+        setTheme(savedTheme || 'light');
+
+        themeBtn.addEventListener('click', () => {
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            setTheme(isDark ? 'light' : 'dark');
+        });
+
+        // --- AUTH LOGIC ---
+        const openLogin = document.getElementById('openLogin');
+        const openSignup = document.getElementById('openSignup');
+        const closeLogin = document.getElementById('closeLogin');
+        const closeSignup = document.getElementById('closeSignup');
+        const loginModal = document.getElementById('loginModal');
+        const signupModal = document.getElementById('signupModal');
+
+        // Open Modals
+        openLogin.addEventListener('click', () => {
+            loginModal.classList.add('active');
+        });
+
+        openSignup.addEventListener('click', () => {
+            signupModal.classList.add('active');
+        });
+
+        // Close Modals
+        function closeAll() {
+            loginModal.classList.remove('active');
+            signupModal.classList.remove('active');
+        }
+
+        closeLogin.addEventListener('click', closeAll);
+        closeSignup.addEventListener('click', closeAll);
+
+        // Close on background click
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal || e.target === signupModal) {
+                closeAll();
+            }
+        });
+
+        // Toast Helper
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            
+            toast.className = `toast ${type}`; // Reset classes
+            toastMsg.textContent = msg;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- SIGNUP ---
+        document.getElementById('signupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const pass = document.getElementById('signupPass').value;
+
+            if (name.length < 3) {
+                showToast('Name must be at least 3 characters', 'error');
+                return;
+            }
+
+            // Check if user exists
+            const existingUser = localStorage.getItem('userCredentials');
+            if (existingUser) {
+                const data = JSON.parse(existingUser);
+                if (data.name.toLowerCase() === name.toLowerCase()) {
+                    showToast('User already exists! Please Login.', 'error');
+                    return;
+                }
+            }
+
+            // Save credentials
+            const userCreds = { name: name, password: pass };
+            localStorage.setItem('userCredentials', JSON.stringify(userCreds));
+            
+            showToast('Account created! Logging in...', 'success');
+            
+            // Auto Login
+            setTimeout(() => {
+                enterApp(name);
+            }, 1000);
+        });
+
+        // --- LOGIN ---
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('loginName').value.trim();
+            const pass = document.getElementById('loginPass').value;
+
+            const savedData = localStorage.getItem('userCredentials');
+            
+            if (!savedData) {
+                showToast('No account found. Please Sign Up first.', 'error');
+                return;
+            }
+
+            const data = JSON.parse(savedData);
+
+            if (data.name.toLowerCase() === name.toLowerCase() && data.password === pass) {
+                showToast('Login Successful!', 'success');
+                enterApp(name);
+            } else {
+                showToast('Incorrect Name or Password', 'error');
+            }
+        });
+
+        // --- ENTER APP ---
+        function enterApp(username) {
+            // Set session flag
+            localStorage.setItem('isLoggedIn', 'true');
+            // Save current username to sync with main app
+            localStorage.setItem('currentUser', username);
+            
+            // Redirect to main app
+            // Make sure your main file is named 'index.html'
+            setTimeout(() => {
+                window.location.href = 'app.html';
+            }, 800);
+        }
+    </script>
+</body>
+</html>
